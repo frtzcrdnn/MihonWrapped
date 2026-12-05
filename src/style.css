@@ -1,0 +1,31 @@
+:root {
+  --bg-page: #0a0a0c;
+  --bg-surface: #131316;
+  --border-subtle: #26262c;
+  --text-primary: #f4f4f5;
+  --text-muted: #94949e;
+  --card-width: 1080px;
+  --card-height: 1920px;
+  --preview-scale: 0.32;
+}
+
+.preview-viewport {
+  width: calc(var(--card-width) * var(--preview-scale));
+  height: calc(var(--card-height) * var(--preview-scale));
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.story-card {
+  width: var(--card-width);
+  height: var(--card-height);
+  padding: 260px 88px 280px; /* IG/FB Story safe zones */
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: scale(var(--preview-scale));
+  transform-origin: top left;
+}
+
