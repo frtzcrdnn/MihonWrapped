@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mihon Wrapped</title>
   <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js" defer></script>
 </head>
 <body>
   <main class="app-shell">
@@ -25,6 +26,7 @@
           <span class="dropzone-hint">.tachibk or .proto.gz</span>
           <input id="backup-input" class="visually-hidden" type="file" accept=".tachibk,.proto.gz">
         </label>
+        <p id="backup-status" class="note-text" aria-live="polite">Showing sample data. Upload a .tachibk backup to load your library.</p>
         <div class="checklist">
           <p class="checklist-title">Enable these 5 options when exporting in Mihon:</p>
           <ul>

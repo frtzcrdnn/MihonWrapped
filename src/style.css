@@ -172,7 +172,8 @@ code {
 }
 
 .dropzone:hover,
-.dropzone:focus-within {
+.dropzone:focus-within,
+.dropzone.is-dragover {
   border-color: var(--accent);
   background-color: var(--bg-surface-hover);
 }
@@ -344,6 +345,9 @@ code {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-height: 380px;
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .picker-item {
@@ -373,6 +377,16 @@ code {
 
 .picker-item.is-selected {
   border-color: var(--accent);
+}
+
+.picker-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.picker-item:disabled:hover {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-page);
 }
 
 .picker-rank {
@@ -898,6 +912,11 @@ code {
   padding: 12px 20px;
   background-color: rgba(15, 11, 24, 0.72);
   border: 1px solid rgba(196, 181, 253, 0.18);
+}
+
+.card-pick-hero[hidden],
+.card-pick-row[hidden] {
+  display: none;
 }
 
 .card-pick-rank {

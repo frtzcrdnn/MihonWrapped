@@ -1,0 +1,30 @@
+syntax = "proto2";
+
+message Backup {
+  repeated BackupManga backupManga = 1;
+}
+
+message BackupManga {
+  required int64 source = 1;
+  required string url = 2;
+  optional string title = 3;
+  optional string artist = 4;
+  optional string author = 5;
+  repeated string genre = 7;
+  optional string thumbnailUrl = 9;
+  repeated BackupChapter chapters = 16;
+  repeated BackupHistory history = 104;
+}
+
+message BackupChapter {
+  required string url = 1;
+  required string name = 2;
+  optional bool read = 4;
+  optional float chapterNumber = 9;
+}
+
+message BackupHistory {
+  required string url = 1;
+  required int64 lastRead = 2;
+  optional int64 readDuration = 3;
+}
