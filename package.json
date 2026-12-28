@@ -1,18 +1,18 @@
- {
+{
       "name": "mihon-wrapped",
       "version": "0.1.0",
       "private": true,
       "type": "module",
       "scripts": {
-        "dev": "vite",
-        "build": "vite build",
-        "preview": "vite preview"
+            "dev": "vite",
+            "build": "vite build",
+            "preview": "vite preview"
       },
       "dependencies": {
-        "@zumer/snapdom": "^1.0.0",
-        "protobufjs": "^7.4.0"
+            "@zumer/snapdom": "^2.24.18",
+            "protobufjs": "^7.4.0"
       },
       "devDependencies": {
-        "vite": "^6.0.0"
+            "vite": "^6.0.0"
       }
-    }
+}
