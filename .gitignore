@@ -1,0 +1,15 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Real Mihon backups (never commit personal data)
+backup/
+*.tachibk
+*.proto.gz
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
