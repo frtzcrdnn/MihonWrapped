@@ -13,6 +13,122 @@ const MONTH_NAMES = [
   'December',
 ];
 
+const GENRE_ALIASES = new Map([
+  ['adulto', 'adult'],
+  ['aventura', 'adventure'],
+  ['fantasia', 'fantasy'],
+  ['sobrenatural', 'supernatural'],
+  ['poder-sobrenatural', 'supernatural'],
+  ['vida-escolar', 'school-life'],
+  ['sexo-forzado', 'sexual-violence'],
+  ['sometimiento', 'submission'],
+  ['demons', 'demon'],
+  ['dungeons', 'dungeon'],
+  ['video-games', 'video-game'],
+]);
+
+const CANONICAL_LABELS = new Map([
+  ['sci-fi', 'Sci-Fi'],
+  ['school-life', 'School Life'],
+  ['slice-of-life', 'Slice of Life'],
+  ['martial-arts', 'Martial Arts'],
+  ['ntr', 'NTR'],
+  ['nsfw', 'NSFW'],
+]);
+
+// Non-genre format, origin, language, status, and meta tags mixed into Mihon's genre field.
+const IGNORED_GENRE_KEYS = new Set([
+  'manhwa',
+  'manga',
+  'manhua',
+  'webtoon',
+  'webtoons',
+  'web-comic',
+  'web-comics',
+  'webcomic',
+  'webtoon-webcomic',
+  'comic',
+  'comics',
+  'long-strip',
+  'full-color',
+  'full-colour',
+  'adaptation',
+  'adapted-to-audio-drama',
+  'based-on-a-novel',
+  'based-on-real-life',
+  'web-comic-with-ost',
+  'doujinshi',
+  'oneshot',
+  'one-shot',
+  '4-koma',
+  'anthology',
+  'official',
+  'official-colored',
+  'official-english-uncensored',
+  'award-winning',
+  'biography-autobiography',
+  'other',
+  'english',
+  'korean',
+  'korean-s',
+  'south-korea',
+  'japanese',
+  'chinese',
+  'chinese-hong-kong',
+  'spanish',
+  'french',
+  'indonesian',
+  'portuguese',
+  'end',
+  'ended',
+  'finished',
+  'completed',
+  'ongoing',
+  'hiatus',
+  'axed-cancelled-discontinued',
+  'cancelled',
+  'discontinued',
+  '21st-century',
+  'modern-era',
+  'content-rating-pornographic',
+]);
+
+// 18+ / NSFW content-rating and explicit tags excluded from Top 3 Genres by default.
+const ADULT_GENRE_KEYS = new Set([
+  'adult',
+  'mature',
+  'ecchi',
+  'smut',
+  'nsfw',
+  'borderline-h',
+  'explicit-sex',
+  'pornographic',
+  'content-rating-pornographic',
+  'hentai',
+  'erotica',
+  'ntr',
+  'rape',
+  'sexual-violence',
+  'submission',
+  'sex',
+  'oral-intercourse',
+  'fingering',
+  'sex-toy-s',
+  'sex-toys',
+  'lust',
+  'incest',
+  'prostitution',
+  'perverted-female-lead',
+  'perverted-male-lead',
+  'horny-male-lead',
+  'sexual-curiosity',
+  'sexual-tension',
+  'female-lead-without-sexual-experience',
+  'male-lead-without-sexual-experience',
+  'official-english-uncensored',
+  'uncensored',
+]);
+
 function isValidTimestamp(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
@@ -22,7 +138,7 @@ function safeDuration(value) {
 }
 
 function toTitleCase(text) {
-  return text.replace(/\b([a-z])/g, (ch) => ch.toUpperCase());
+  return text.replace(/(^|[\s-])([a-z])/g, (_, sep, ch) => `${sep}${ch.toUpperCase()}`);
 }
 
 /**
@@ -38,15 +154,32 @@ export function normalizeGenre(rawTag) {
   const cleaned = rawTag.trim().toLowerCase().replace(/\s+/g, ' ');
   if (!cleaned) return null;
 
-  const key = cleaned.replace(/[\s-]+/g, '-').replace(/^-+|-+$/g, '');
-  if (!key) return null;
+  const rawKey = cleaned.replace(/[\s/-]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!rawKey) return null;
 
-  // Prefer hyphenated display when known or originally hyphenated (e.g. "sci fi" & "Sci-Fi" -> "Sci-Fi")
-  const hasHyphen = cleaned.includes('-') || key === 'sci-fi';
-  const rawLabel = hasHyphen ? key : cleaned.replace(/-/g, ' ');
-  const label = toTitleCase(rawLabel);
+  const key = GENRE_ALIASES.get(rawKey) ?? rawKey;
+  if (CANONICAL_LABELS.has(key)) {
+    return { key, label: CANONICAL_LABELS.get(key) };
+  }
+
+  const label = key === rawKey
+    ? toTitleCase(cleaned)
+    : toTitleCase(key.replace(/-/g, ' '));
 
   return { key, label };
+}
+
+/**
+ * Returns true if a normalized genre key should be excluded from Top Genres.
+ *
+ * @param {string} key
+ * @param {{ hideAdult?: boolean }} [options]
+ * @returns {boolean}
+ */
+export function isExcludedGenre(key, { hideAdult = true } = {}) {
+  if (IGNORED_GENRE_KEYS.has(key)) return true;
+  if (hideAdult && ADULT_GENRE_KEYS.has(key)) return true;
+  return false;
 }
 
 /**
@@ -157,11 +290,13 @@ export function filterLibraryByScope(library, scope) {
 /**
  * Computes all Wrapped statistics for the given scope.
  * Genres are deduplicated per manga (by normalized key) and weighted by chapters read in scope.
+ * Format/meta tags are excluded, language aliases are merged, and 18+ tags are hidden by default.
  *
  * @param {import('../data/mockData.js').NormalizedManga[]} library
  * @param {'all'|number|string} scope
+ * @param {{ hideAdult?: boolean }} [options]
  */
-export function computeWrappedStats(library, scope = 'all') {
+export function computeWrappedStats(library, scope = 'all', { hideAdult = true } = {}) {
   const normalizedScope = scope === 'all' ? 'all' : Number(scope);
   const scopedManga = filterLibraryByScope(library, normalizedScope);
   const undatedReadChapters = countUndatedReadChapters(library);
@@ -204,7 +339,7 @@ export function computeWrappedStats(library, scope = 'all') {
       const seenKeys = new Set();
       for (const rawGenre of manga.genres) {
         const normalized = normalizeGenre(rawGenre);
-        if (!normalized || seenKeys.has(normalized.key)) continue;
+        if (!normalized || isExcludedGenre(normalized.key, { hideAdult }) || seenKeys.has(normalized.key)) continue;
         seenKeys.add(normalized.key);
 
         const existing = genreTotals.get(normalized.key);
