@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mihon Wrapped</title>
+  <link rel="stylesheet" crossorigin href="/assets/index-jgE3n1zO.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="workspace-panel" aria-label="Controls and reading analytics">
+      <header class="app-header">
+        <p class="eyebrow">100% Client-Side</p>
+        <h1>Mihon Wrapped</h1>
+        <p class="subtitle">Import a <code>.tachibk</code> backup to summarize your reading year and export a 9:16 Story PNG. Your data never leaves this browser.</p>
+      </header>
+
+      <section class="panel-card" aria-labelledby="import-heading">
+        <div class="section-head">
+          <h2 id="import-heading">Backup File</h2>
+          <span class="meta-label">Local Only</span>
+        </div>
+        <label class="dropzone" for="backup-input">
+          <span class="dropzone-title">Choose Mihon backup</span>
+          <span class="dropzone-hint">.tachibk or .proto.gz</span>
+          <input id="backup-input" class="visually-hidden" type="file" accept=".tachibk,.proto.gz">
+        </label>
+        <div class="checklist">
+          <p class="checklist-title">Enable these 5 options when exporting in Mihon:</p>
+          <ul>
+            <li>History</li>
+            <li>Tracking</li>
+            <li>Chapters</li>
+            <li>Library entries</li>
+            <li>All read entries</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-labelledby="analytics-heading">
+        <div class="section-head">
+          <h2 id="analytics-heading">Reading Summary</h2>
+          <div class="scope-control">
+            <label class="visually-hidden" for="year-filter">Year scope</label>
+            <select id="year-filter" name="year-filter">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stats-grid" role="list" aria-label="Summary metrics">
+          <article class="stat-tile stat-tile--featured" role="listitem">
+            <p class="stat-label">Total Chapters</p>
+            <p id="stat-total-chapters" class="stat-value">412</p>
+          </article>
+          <article class="stat-tile" role="listitem">
+            <p class="stat-label">Reading Time</p>
+            <p id="stat-reading-time" class="stat-value">48h 25m</p>
+          </article>
+          <article class="stat-tile stat-tile--wide" role="listitem">
+            <p class="stat-label">Most Active Month</p>
+            <p id="stat-active-month" class="stat-value">August</p>
+          </article>
+        </div>
+
+        <div class="top-categories">
+          <p class="stat-label">Top 3 Genres</p>
+          <ol id="stat-top-categories" class="category-bars">
+            <li class="category-row">
+              <span class="category-rank">01</span>
+              <span class="category-name">Action</span>
+              <span class="category-count tabular">196 ch</span>
+              <span class="category-track" aria-hidden="true">
+                <span class="category-fill" style="--bar-pct: 100%;"></span>
+              </span>
+            </li>
+            <li class="category-row">
+              <span class="category-rank">02</span>
+              <span class="category-name">Fantasy</span>
+              <span class="category-count tabular">148 ch</span>
+              <span class="category-track" aria-hidden="true">
+                <span class="category-fill" style="--bar-pct: 76%;"></span>
+              </span>
+            </li>
+            <li class="category-row">
+              <span class="category-rank">03</span>
+              <span class="category-name">Comedy</span>
+              <span class="category-count tabular">68 ch</span>
+              <span class="category-track" aria-hidden="true">
+                <span class="category-fill" style="--bar-pct: 35%;"></span>
+              </span>
+            </li>
+          </ol>
+        </div>
+
+        <p id="undated-note" class="note-text">Static preview data. Manually marked chapters without dates are counted in All Time.</p>
+      </section>
+
+      <section class="panel-card" aria-labelledby="picker-heading">
+        <div class="section-head">
+          <h2 id="picker-heading">Top 3 Best Read</h2>
+          <span id="picker-selection-count" class="meta-label tabular">3 / 3 Selected</span>
+        </div>
+        <p class="note-text">Select up to 3 favorites in rank order (#1, #2, #3).</p>
+
+        <ul id="manhwa-picker" class="manhwa-picker">
+          <li>
+            <button type="button" class="picker-item is-selected" data-rank="1" aria-pressed="true">
+              <span class="picker-rank">#1</span>
+              <span class="picker-meta">
+                <span class="picker-title">Omniscient Reader's Viewpoint</span>
+                <span class="picker-sub">singNsong</span>
+              </span>
+              <span class="picker-count">124 ch</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="picker-item is-selected" data-rank="2" aria-pressed="true">
+              <span class="picker-rank">#2</span>
+              <span class="picker-meta">
+                <span class="picker-title">The Greatest Estate Developer</span>
+                <span class="picker-sub">BK_Moon</span>
+              </span>
+              <span class="picker-count">98 ch</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="picker-item is-selected" data-rank="3" aria-pressed="true">
+              <span class="picker-rank">#3</span>
+              <span class="picker-meta">
+                <span class="picker-title">Solo Leveling: Ragnarok</span>
+                <span class="picker-sub">Daul</span>
+              </span>
+              <span class="picker-count">76 ch</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="picker-item" aria-pressed="false">
+              <span class="picker-rank">--</span>
+              <span class="picker-meta">
+                <span class="picker-title">Pick Me Up, Infinite Gacha</span>
+                <span class="picker-sub">Hermod</span>
+              </span>
+              <span class="picker-count">64 ch</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="cover-controls">
+          <label class="btn btn-secondary" for="cover-input">
+            Upload Cover (#1)
+            <input id="cover-input" class="visually-hidden" type="file" accept="image/*">
+          </label>
+          <button id="clear-cover-btn" class="btn btn-ghost" type="button">Reset Cover</button>
+        </div>
+      </section>
+
+      <section class="panel-card" aria-labelledby="bg-heading">
+        <div class="section-head">
+          <h2 id="bg-heading">Story Background</h2>
+          <span class="meta-label">Default: Obsidian / Purple</span>
+        </div>
+
+        <div class="bg-presets" role="group" aria-label="Background mode">
+          <button id="bg-mode-default" class="btn btn-secondary is-active" type="button" aria-pressed="true">Black / Purple</button>
+          <button id="bg-mode-cover" class="btn btn-secondary" type="button" aria-pressed="false">Use #1 Cover</button>
+          <label class="btn btn-secondary" for="bg-input">
+            Upload Image
+            <input id="bg-input" class="visually-hidden" type="file" accept="image/*">
+          </label>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <label for="bg-blur">Blur</label>
+              <output id="bg-blur-value" for="bg-blur" class="tabular">28px</output>
+            </div>
+            <input id="bg-blur" class="range-input" type="range" min="0" max="60" value="28">
+          </div>
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <label for="bg-dim">Dark Overlay (Contrast)</label>
+              <output id="bg-dim-value" for="bg-dim" class="tabular">62%</output>
+            </div>
+            <input id="bg-dim" class="range-input" type="range" min="0" max="90" value="62">
+          </div>
+        </div>
+
+        <div class="cover-controls">
+          <button id="clear-bg-btn" class="btn btn-ghost" type="button">Reset Background</button>
+        </div>
+      </section>
+
+      <section class="panel-card export-panel" aria-label="Export story card">
+        <button id="export-png-btn" class="btn btn-primary" type="button">Export 1080×1920 PNG</button>
+        <p id="export-status" class="note-text" aria-live="polite">Preview is scaled to fit. Export renders at full 1080 × 1920 px.</p>
+      </section>
+    </section>
+
+    <section class="preview-stage" aria-label="Story card preview">
+      <div class="preview-header">
+        <span class="meta-label">Story Preview (9:16)</span>
+        <span class="meta-label tabular">1080 × 1920</span>
+      </div>
+
+      <div class="preview-viewport">
+        <article id="story-card" class="story-card" aria-label="Mihon Wrapped 9 by 16 story card">
+          <div class="card-bg-layer" aria-hidden="true">
+            <div class="card-bg-default"></div>
+            <img id="card-bg-img" class="card-bg-img" alt="" hidden>
+            <div id="card-bg-scrim" class="card-bg-scrim"></div>
+          </div>
+
+          <div class="card-content">
+            <header class="card-header">
+              <div class="card-header-row">
+                <span class="card-brand">MIHON WRAPPED</span>
+                <span id="card-year-label" class="card-year tabular">2026</span>
+              </div>
+              <div class="card-rule"></div>
+            </header>
+
+            <section class="card-metrics-row" aria-label="Summary reading statistics">
+              <div class="card-metric-tile card-metric-tile--featured">
+                <p class="card-stat-label">CHAPTERS</p>
+                <p id="card-total-chapters" class="card-stat-value tabular">412</p>
+              </div>
+              <div class="card-metric-tile">
+                <p class="card-stat-label">TIME READ</p>
+                <p id="card-reading-time" class="card-stat-value tabular">48h 25m</p>
+              </div>
+              <div class="card-metric-tile">
+                <p class="card-stat-label">PEAK MONTH</p>
+                <p id="card-active-month" class="card-stat-value">August</p>
+              </div>
+            </section>
+
+            <section class="card-categories" aria-label="Top 3 genres">
+              <p class="card-kicker">TOP 3 GENRES</p>
+              <ol id="card-top-categories" class="card-category-list">
+                <li class="card-cat-row">
+                  <span class="card-cat-rank tabular">01</span>
+                  <span class="card-cat-name">Action</span>
+                  <span class="card-cat-count tabular">196 ch</span>
+                  <span class="card-cat-track" aria-hidden="true">
+                    <span class="card-cat-fill" style="--bar-pct: 100%;"></span>
+                  </span>
+                </li>
+                <li class="card-cat-row">
+                  <span class="card-cat-rank tabular">02</span>
+                  <span class="card-cat-name">Fantasy</span>
+                  <span class="card-cat-count tabular">148 ch</span>
+                  <span class="card-cat-track" aria-hidden="true">
+                    <span class="card-cat-fill" style="--bar-pct: 76%;"></span>
+                  </span>
+                </li>
+                <li class="card-cat-row">
+                  <span class="card-cat-rank tabular">03</span>
+                  <span class="card-cat-name">Comedy</span>
+                  <span class="card-cat-count tabular">68 ch</span>
+                  <span class="card-cat-track" aria-hidden="true">
+                    <span class="card-cat-fill" style="--bar-pct: 35%;"></span>
+                  </span>
+                </li>
+              </ol>
+            </section>
+
+            <section class="card-top-manhwa" aria-label="Top 3 best read manhwa">
+              <p class="card-kicker">TOP 3 BEST READ</p>
+
+              <div class="card-pick-hero" data-slot="1">
+                <div class="card-cover-frame">
+                  <img id="card-cover-img-1" class="card-cover-img" alt="" hidden>
+                  <div id="card-cover-fallback-1" class="cover-fallback">
+                    <span class="fallback-num tabular">01</span>
+                    <span id="fallback-title-1" class="fallback-mini-title">ORV</span>
+                  </div>
+                </div>
+                <div class="card-pick-info">
+                  <p class="card-pick-badge tabular">NO. 01 PICK</p>
+                  <h3 id="card-manhwa-title-1" class="card-manhwa-title">Omniscient Reader's Viewpoint</h3>
+                  <p id="card-manhwa-author-1" class="card-manhwa-author">singNsong</p>
+                  <p id="card-manhwa-chapters-1" class="card-chapter-pill tabular">124 CH</p>
+                </div>
+              </div>
+
+              <div class="card-pick-runners">
+                <div class="card-pick-row" data-slot="2">
+                  <span class="card-pick-rank tabular">02</span>
+                  <div class="card-thumb-frame">
+                    <img id="card-cover-img-2" class="card-cover-img" alt="" hidden>
+                    <div id="card-cover-fallback-2" class="thumb-fallback tabular">02</div>
+                  </div>
+                  <div class="card-pick-row-meta">
+                    <p id="card-manhwa-title-2" class="card-row-title">The Greatest Estate Developer</p>
+                    <p id="card-manhwa-author-2" class="card-row-author">BK_Moon</p>
+                  </div>
+                  <span id="card-manhwa-chapters-2" class="card-row-count tabular">98 CH</span>
+                </div>
+
+                <div class="card-pick-row" data-slot="3">
+                  <span class="card-pick-rank tabular">03</span>
+                  <div class="card-thumb-frame">
+                    <img id="card-cover-img-3" class="card-cover-img" alt="" hidden>
+                    <div id="card-cover-fallback-3" class="thumb-fallback tabular">03</div>
+                  </div>
+                  <div class="card-pick-row-meta">
+                    <p id="card-manhwa-title-3" class="card-row-title">Solo Leveling: Ragnarok</p>
+                    <p id="card-manhwa-author-3" class="card-row-author">Daul</p>
+                  </div>
+                  <span id="card-manhwa-chapters-3" class="card-row-count tabular">76 CH</span>
+                </div>
+              </div>
+            </section>
+
+            <footer class="card-footer">
+              <div class="card-rule"></div>
+              <div class="card-footer-row">
+                <span>LOCAL BACKUP SUMMARY</span>
+                <span class="tabular">9:16</span>
+              </div>
+            </footer>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
