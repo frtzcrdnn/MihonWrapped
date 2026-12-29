@@ -265,72 +265,64 @@ code {
   color: var(--accent-strong);
 }
 
-/* Dashboard Top 3 Categories */
-.top-categories {
+/* Dashboard Monthly Chapters Chart */
+.monthly-chart-wrap {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.category-bars {
+.mini-month-chart {
   list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.category-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "rank name count"
-    "track track track";
-  align-items: baseline;
-  column-gap: 10px;
-  row-gap: 6px;
-  padding: 10px 12px;
+  padding: 12px 10px 10px;
   background-color: var(--bg-page);
   border: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
 }
 
-.category-rank {
-  grid-area: rank;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+.month-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-.category-name {
-  grid-area: name;
-  font-size: 0.9rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+.month-bar-slot {
+  width: 100%;
+  height: 76px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.category-count {
-  grid-area: count;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.category-track {
-  grid-area: track;
+.month-bar {
   display: block;
   width: 100%;
-  height: 4px;
-  background-color: var(--border-subtle);
-  overflow: hidden;
+  height: var(--bar-h, 0%);
+  background-color: rgba(167, 139, 250, 0.55);
 }
 
-.category-fill {
-  display: block;
-  height: 100%;
-  width: var(--bar-pct, 0%);
-  background-color: var(--accent);
+.month-bar.is-peak {
+  background-color: var(--accent-strong);
+}
+
+.month-bar.is-empty {
+  height: 0;
+}
+
+.month-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.month-col.is-peak .month-label {
+  color: var(--accent-strong);
+  font-weight: 700;
 }
 
 .note-text {
@@ -564,34 +556,36 @@ code {
   flex-shrink: 0;
 }
 
-/* 9:16 Story Card — exact 1080x1920 px native dimensions */
+/* 9:16 Story Card — exact 1080x1920 px native dimensions
+   Spacing scale: 8px, 16px, 32px, 64px
+   Font family: var(--font-sans) only
+   Font sizes (4 total): 64px, 40px, 28px, 22px
+   No boxes/borders around stats or genres, no gradients, no glow */
 .story-card {
+  --card-fs-hero: 64px;
+  --card-fs-stat: 40px;
+  --card-fs-body: 28px;
+  --card-fs-meta: 22px;
+
   position: relative;
   width: var(--card-width);
   height: var(--card-height);
   overflow: hidden;
-  background-color: #07060c;
+  background-color: #0b0714;
   color: var(--text-primary);
+  font-family: var(--font-sans);
   transform: scale(var(--preview-scale));
   transform-origin: top left;
 }
 
-/* Background Layers: Default Black/Purple + Optional Blurred Image + Contrast Scrim */
+/* Background Layers: Solid Dark Purple Base + Optional Blurred Cover + Flat Dark Overlay */
 .card-bg-layer {
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-}
-
-.card-bg-default {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 85% 55% at 15% 18%, rgba(124, 58, 237, 0.36) 0%, rgba(124, 58, 237, 0) 68%),
-    radial-gradient(ellipse 75% 50% at 88% 78%, rgba(109, 40, 217, 0.30) 0%, rgba(109, 40, 217, 0) 70%),
-    linear-gradient(165deg, #090612 0%, #0d0919 48%, #07050b 100%);
+  background-color: #0b0714;
 }
 
 .card-bg-img {
@@ -601,7 +595,7 @@ code {
   height: 100%;
   object-fit: cover;
   filter: blur(var(--bg-blur));
-  transform: scale(1.14); /* hides blurred transparent/dark frame edges */
+  transform: scale(1.14); /* hides blurred transparent/dark frame edges in live preview */
   transform-origin: center;
 }
 
@@ -612,10 +606,10 @@ code {
 .card-bg-scrim {
   position: absolute;
   inset: 0;
-  background-color: rgba(7, 5, 13, var(--bg-dim));
+  background-color: rgba(11, 7, 20, var(--bg-dim));
 }
 
-/* Foreground Safe-Zone Content */
+/* Foreground Safe-Zone Content — top-aligned flow with fixed 64px section rhythm */
 .card-content {
   position: relative;
   z-index: 1;
@@ -624,190 +618,60 @@ code {
   padding: 260px 88px 280px; /* IG/FB Story safe zones */
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 22px;
+  justify-content: flex-start;
+  gap: 64px;
 }
 
-.card-header,
-.card-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.card-header-row,
-.card-footer-row {
+/* Header */
+.card-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 24px;
+  gap: 32px;
 }
 
 .card-brand {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--text-primary);
-}
-
-.card-year {
-  font-size: 34px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--accent-strong);
-}
-
-.card-rule {
-  width: 100%;
-  height: 1px;
-  background-color: rgba(196, 181, 253, 0.24);
-}
-
-.card-kicker {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--accent-strong);
-}
-
-/* Core Stats Row (3 compact tiles) */
-.card-metrics-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.card-metric-tile {
-  min-width: 0;
-  background-color: rgba(15, 11, 24, 0.72);
-  border: 1px solid rgba(196, 181, 253, 0.2);
-  padding: 24px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.card-metric-tile--featured {
-  border-color: rgba(167, 139, 250, 0.55);
-  background-color: rgba(34, 21, 58, 0.72);
-}
-
-.card-stat-label {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: var(--card-fs-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text-muted);
 }
 
-.card-stat-value {
-  font-size: 40px;
+.card-year {
+  font-size: var(--card-fs-stat);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.card-metric-tile--featured .card-stat-value {
+  line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--accent-strong);
 }
 
-/* Top 3 Categories on Story Card */
-.card-categories {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+/* Quiet Section Labels */
+.card-label {
+  font-size: var(--card-fs-meta);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-muted);
 }
 
-.card-category-list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.card-cat-row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  grid-template-areas:
-    "rank name count"
-    "track track track";
-  align-items: baseline;
-  column-gap: 16px;
-  row-gap: 8px;
-  padding: 12px 20px;
-  background-color: rgba(15, 11, 24, 0.72);
-  border: 1px solid rgba(196, 181, 253, 0.18);
-}
-
-.card-cat-rank {
-  grid-area: rank;
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--accent-strong);
-}
-
-.card-cat-name {
-  grid-area: name;
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.card-cat-count {
-  grid-area: count;
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.card-cat-track {
-  grid-area: track;
-  display: block;
-  width: 100%;
-  height: 8px;
-  background-color: rgba(196, 181, 253, 0.16);
-  overflow: hidden;
-}
-
-.card-cat-fill {
-  display: block;
-  height: 100%;
-  width: var(--bar-pct, 0%);
-  background-color: var(--accent);
-}
-
-/* Top 3 Best Read Manhwa on Story Card */
+/* 1. Hero: #1 Manhwa (large cover) + optional #2 and #3 */
 .card-top-manhwa {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  justify-content: center;
-  min-height: 0;
+  gap: 16px;
 }
 
 .card-pick-hero {
   display: grid;
-  grid-template-columns: 192px minmax(0, 1fr);
-  gap: 26px;
-  align-items: center;
-  padding: 20px;
-  background-color: rgba(20, 14, 34, 0.78);
-  border: 1px solid rgba(167, 139, 250, 0.45);
+  grid-template-columns: 316px minmax(0, 1fr);
+  gap: 32px;
+  align-items: end;
 }
 
 .card-cover-frame {
-  width: 192px;
-  height: 256px;
-  background-color: #161024;
-  border: 1px solid rgba(196, 181, 253, 0.25);
+  width: 316px;
+  height: 420px;
+  border-radius: 8px;
+  background-color: #191229;
   overflow: hidden;
   display: flex;
   flex-shrink: 0;
@@ -827,31 +691,23 @@ code {
 .cover-fallback {
   width: 100%;
   height: 100%;
-  padding: 22px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  background: linear-gradient(155deg, #21153b 0%, #100c1b 100%);
+  justify-content: flex-end;
+  background-color: #1d1433;
 }
 
 .cover-fallback[hidden] {
   display: none;
 }
 
-.fallback-num {
-  font-family: var(--font-mono);
-  font-size: 46px;
-  font-weight: 700;
-  color: var(--accent-strong);
-  line-height: 1;
-}
-
 .fallback-mini-title {
-  font-size: 28px;
+  font-size: var(--card-fs-stat);
   font-weight: 700;
+  line-height: 1.05;
   letter-spacing: -0.02em;
-  line-height: 1.1;
-  color: var(--text-primary);
+  color: var(--accent-strong);
   overflow-wrap: anywhere;
 }
 
@@ -859,59 +715,54 @@ code {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.card-pick-badge {
-  font-family: var(--font-mono);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--accent-strong);
+  gap: 16px;
+  padding-bottom: 8px;
 }
 
 .card-manhwa-title {
-  font-size: 42px;
+  font-size: var(--card-fs-hero);
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   color: var(--text-primary);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .card-manhwa-author {
-  font-size: 26px;
+  font-size: var(--card-fs-body);
+  font-weight: 400;
+  line-height: 1.2;
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
-.card-chapter-pill {
-  align-self: flex-start;
-  margin-top: 4px;
-  border: 1px solid var(--accent);
-  background-color: rgba(124, 58, 237, 0.2);
-  padding: 8px 18px;
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.card-manhwa-chapters {
+  font-size: var(--card-fs-body);
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--accent-strong);
 }
 
 .card-pick-runners {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card-pick-runners[hidden] {
+  display: none;
 }
 
 .card-pick-row {
   display: grid;
-  grid-template-columns: 44px 66px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 20px;
-  padding: 12px 20px;
-  background-color: rgba(15, 11, 24, 0.72);
-  border: 1px solid rgba(196, 181, 253, 0.18);
+  gap: 16px;
 }
 
 .card-pick-hero[hidden],
@@ -919,18 +770,11 @@ code {
   display: none;
 }
 
-.card-pick-rank {
-  font-family: var(--font-mono);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
 .card-thumb-frame {
-  width: 66px;
-  height: 88px;
-  background-color: #161024;
-  border: 1px solid rgba(196, 181, 253, 0.22);
+  width: 56px;
+  height: 76px;
+  border-radius: 6px;
+  background-color: #191229;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -941,10 +785,9 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(155deg, #21153b 0%, #100c1b 100%);
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 700;
+  background-color: #1d1433;
+  font-size: var(--card-fs-meta);
+  font-weight: 600;
   color: var(--accent-strong);
 }
 
@@ -956,36 +799,124 @@ code {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .card-row-title {
-  font-size: 30px;
-  font-weight: 700;
+  font-size: var(--card-fs-body);
+  font-weight: 600;
   line-height: 1.15;
   color: var(--text-primary);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-row-author {
-  font-size: 22px;
+  font-size: var(--card-fs-meta);
+  line-height: 1.15;
   color: var(--text-muted);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .card-row-count {
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--card-fs-body);
+  font-weight: 600;
   color: var(--accent-strong);
   white-space: nowrap;
 }
 
-.card-footer-row {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+/* 2. Stats — unboxed, borderless 2x2 aligned grid */
+.card-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 32px;
+  align-items: start;
+}
+
+.card-metric-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-stat-value {
+  font-size: var(--card-fs-stat);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* 3. Monthly chapters bar chart — unboxed, borderless, flat purple bars */
+.card-monthly {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-monthly-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card-month-chart {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card-month-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-month-bar-slot {
+  width: 100%;
+  height: 176px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.card-month-bar {
+  display: block;
+  width: 100%;
+  height: var(--bar-h, 0%);
+  background-color: rgba(167, 139, 250, 0.48);
+}
+
+.card-month-bar.is-peak {
+  background-color: var(--accent-strong);
+}
+
+.card-month-bar.is-empty {
+  height: 4px;
+  background-color: rgba(196, 181, 253, 0.14);
+}
+
+.card-month-label {
+  font-size: var(--card-fs-meta);
+  font-weight: 500;
+  line-height: 1.15;
   color: var(--text-muted);
+}
+
+.card-month-col.is-peak .card-month-label {
+  color: var(--accent-strong);
+  font-weight: 700;
 }
 
 /* Responsive Breakpoints */
@@ -1003,7 +934,7 @@ code {
   }
 
   .stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .stat-tile--wide {

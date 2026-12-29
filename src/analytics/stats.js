@@ -13,6 +13,8 @@ const MONTH_NAMES = [
   'December',
 ];
 
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 const GENRE_ALIASES = new Map([
   ['adulto', 'adult'],
   ['aventura', 'adventure'],
@@ -306,6 +308,7 @@ export function computeWrappedStats(library, scope = 'all', { hideAdult = true }
 
   /** @type {Map<string, { year: number, monthIndex: number, chapters: number }>} */
   const monthBuckets = new Map();
+  const monthlyTotals = new Array(12).fill(0);
   /** @type {Map<string, { key: string, label: string, chapters: number }>} */
   const genreTotals = new Map();
   const rankedManhwa = [];
@@ -321,6 +324,7 @@ export function computeWrappedStats(library, scope = 'all', { hideAdult = true }
         const date = new Date(chapter.lastRead);
         const year = date.getFullYear();
         const monthIndex = date.getMonth();
+        monthlyTotals[monthIndex] += 1;
         const bucketKey = `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
         const existing = monthBuckets.get(bucketKey);
         if (existing) {
@@ -403,11 +407,19 @@ export function computeWrappedStats(library, scope = 'all', { hideAdult = true }
     return a.title.localeCompare(b.title);
   });
 
+  const monthlyChapters = monthlyTotals.map((chapters, monthIndex) => ({
+    monthIndex,
+    short: MONTH_SHORT[monthIndex],
+    label: MONTH_NAMES[monthIndex],
+    chapters,
+  }));
+
   return {
     scope: normalizedScope,
     totalChapters,
     readingTime: formatReadingTime(totalReadMs),
     mostActiveMonth,
+    monthlyChapters,
     topGenres,
     topGenre,
     rankedManhwa,

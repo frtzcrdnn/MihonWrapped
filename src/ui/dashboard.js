@@ -24,45 +24,38 @@ function readImageAsDataUrl(file) {
   });
 }
 
-function createCategoryItem(genre, index, maxChapters, isCard) {
+function createMonthColumn(month, maxChapters, isPeak, isCard) {
   const li = document.createElement('li');
-  li.className = isCard ? 'card-cat-row' : 'category-row';
+  li.className = isCard ? 'card-month-col' : 'month-col';
+  if (isPeak) {
+    li.classList.add('is-peak');
+  }
+  if (!isCard) {
+    li.title = `${month.label}: ${month.chapters.toLocaleString()} ${month.chapters === 1 ? 'chapter' : 'chapters'}`;
+  }
 
-  const rank = document.createElement('span');
-  rank.className = isCard ? 'card-cat-rank tabular' : 'category-rank';
-  rank.textContent = String(index + 1).padStart(2, '0');
+  const slot = document.createElement('div');
+  slot.className = isCard ? 'card-month-bar-slot' : 'month-bar-slot';
+  slot.setAttribute('aria-hidden', 'true');
 
-  const name = document.createElement('span');
-  name.className = isCard ? 'card-cat-name' : 'category-name';
-  name.textContent = genre.label;
+  const bar = document.createElement('span');
+  bar.className = isCard ? 'card-month-bar' : 'month-bar';
+  if (month.chapters === 0) {
+    bar.classList.add('is-empty');
+  } else {
+    const pct = maxChapters > 0 ? Math.max(4, Math.round((month.chapters / maxChapters) * 100)) : 0;
+    bar.style.setProperty('--bar-h', `${pct}%`);
+    if (isPeak) {
+      bar.classList.add('is-peak');
+    }
+  }
 
-  const count = document.createElement('span');
-  count.className = isCard ? 'card-cat-count tabular' : 'category-count tabular';
-  count.textContent = `${genre.chapters.toLocaleString()} ch`;
+  const label = document.createElement('span');
+  label.className = isCard ? 'card-month-label' : 'month-label';
+  label.textContent = month.short;
 
-  const track = document.createElement('span');
-  track.className = isCard ? 'card-cat-track' : 'category-track';
-  track.setAttribute('aria-hidden', 'true');
-
-  const fill = document.createElement('span');
-  fill.className = isCard ? 'card-cat-fill' : 'category-fill';
-  const pct = maxChapters > 0 ? Math.max(4, Math.round((genre.chapters / maxChapters) * 100)) : 0;
-  fill.style.setProperty('--bar-pct', `${pct}%`);
-
-  track.appendChild(fill);
-  li.append(rank, name, count, track);
-  return li;
-}
-
-function createEmptyCategoryItem(isCard) {
-  const li = document.createElement('li');
-  li.className = isCard ? 'card-cat-row' : 'category-row';
-
-  const name = document.createElement('span');
-  name.className = isCard ? 'card-cat-name' : 'category-name';
-  name.textContent = 'No genres recorded';
-
-  li.appendChild(name);
+  slot.appendChild(bar);
+  li.append(slot, label);
   return li;
 }
 
@@ -111,9 +104,12 @@ export function initDashboard(state) {
   const el = {
     yearFilter: document.querySelector('#year-filter'),
     statTotalChapters: document.querySelector('#stat-total-chapters'),
+    statTopGenre: document.querySelector('#stat-top-genre'),
     statReadingTime: document.querySelector('#stat-reading-time'),
     statActiveMonth: document.querySelector('#stat-active-month'),
-    statTopCategories: document.querySelector('#stat-top-categories'),
+    statChartHeading: document.querySelector('#stat-chart-heading'),
+    statChartPeak: document.querySelector('#stat-chart-peak'),
+    statMonthlyChart: document.querySelector('#stat-monthly-chart'),
     undatedNote: document.querySelector('#undated-note'),
     pickerCount: document.querySelector('#picker-selection-count'),
     manhwaPicker: document.querySelector('#manhwa-picker'),
@@ -133,9 +129,14 @@ export function initDashboard(state) {
     cardBgImg: document.querySelector('#card-bg-img'),
     cardYearLabel: document.querySelector('#card-year-label'),
     cardTotalChapters: document.querySelector('#card-total-chapters'),
+    cardTopGenre: document.querySelector('#card-top-genre'),
     cardReadingTime: document.querySelector('#card-reading-time'),
     cardActiveMonth: document.querySelector('#card-active-month'),
-    cardTopCategories: document.querySelector('#card-top-categories'),
+    cardPicksHeading: document.querySelector('#card-picks-heading'),
+    cardChartHeading: document.querySelector('#card-chart-heading'),
+    cardChartPeak: document.querySelector('#card-chart-peak'),
+    cardPickRunners: document.querySelector('.card-pick-runners'),
+    cardMonthlyChart: document.querySelector('#card-monthly-chart'),
     slots: [1, 2, 3].map((slot) => ({
       slot,
       container: document.querySelector(`[data-slot="${slot}"]`),
@@ -176,21 +177,30 @@ export function initDashboard(state) {
     el.yearFilter.value = String(state.selectedScope);
   }
 
-  function renderTopGenres(topGenres) {
-    el.statTopCategories.replaceChildren();
-    el.cardTopCategories.replaceChildren();
+  function renderMonthlyChart(monthlyChapters, scope) {
+    el.statMonthlyChart.replaceChildren();
+    el.cardMonthlyChart.replaceChildren();
 
-    if (topGenres.length === 0) {
-      el.statTopCategories.appendChild(createEmptyCategoryItem(false));
-      el.cardTopCategories.appendChild(createEmptyCategoryItem(true));
-      return;
+    const maxChapters = monthlyChapters.reduce((max, m) => Math.max(max, m.chapters), 0);
+    const peakMonth =
+      maxChapters > 0 ? monthlyChapters.find((m) => m.chapters === maxChapters) : null;
+
+    const headingText =
+      scope === 'all' ? 'Chapters by month (all years)' : 'Chapters by month';
+    if (el.statChartHeading) el.statChartHeading.textContent = headingText;
+    if (el.cardChartHeading) el.cardChartHeading.textContent = headingText;
+
+    const peakText = peakMonth
+      ? `${peakMonth.chapters.toLocaleString()} in ${peakMonth.label}`
+      : '';
+    if (el.statChartPeak) el.statChartPeak.textContent = peakText;
+    if (el.cardChartPeak) el.cardChartPeak.textContent = peakText;
+
+    for (const month of monthlyChapters) {
+      const isPeak = maxChapters > 0 && month.chapters === maxChapters;
+      el.statMonthlyChart.appendChild(createMonthColumn(month, maxChapters, isPeak, false));
+      el.cardMonthlyChart.appendChild(createMonthColumn(month, maxChapters, isPeak, true));
     }
-
-    const maxChapters = topGenres[0].chapters;
-    topGenres.forEach((genre, index) => {
-      el.statTopCategories.appendChild(createCategoryItem(genre, index, maxChapters, false));
-      el.cardTopCategories.appendChild(createCategoryItem(genre, index, maxChapters, true));
-    });
   }
 
   function getActiveCoverForPick(pick, slot) {
@@ -202,6 +212,21 @@ export function initDashboard(state) {
 
   function renderStoryPicks(rankedManhwa) {
     const selected = getSelectedMangaObjects(state, rankedManhwa);
+    const count = selected.length;
+
+    if (el.cardPicksHeading) {
+      if (count === 0) {
+        el.cardPicksHeading.textContent = 'No reads selected';
+      } else if (count === 1) {
+        el.cardPicksHeading.textContent = 'Best read';
+      } else {
+        el.cardPicksHeading.textContent = `Top ${count} reads`;
+      }
+    }
+
+    if (el.cardPickRunners) {
+      el.cardPickRunners.hidden = count < 2;
+    }
 
     for (const slotEls of el.slots) {
       const pick = selected[slotEls.slot - 1] ?? null;
@@ -214,7 +239,10 @@ export function initDashboard(state) {
       slotEls.container.hidden = false;
       slotEls.title.textContent = pick.title || 'Untitled';
       slotEls.author.textContent = pick.author || 'Unknown author';
-      slotEls.chapters.textContent = `${pick.chaptersRead.toLocaleString()} CH`;
+      slotEls.chapters.textContent =
+        slotEls.slot === 1
+          ? `${pick.chaptersRead.toLocaleString()} ${pick.chaptersRead === 1 ? 'chapter' : 'chapters'}`
+          : `${pick.chaptersRead.toLocaleString()} ch`;
 
       if (slotEls.fallbackTitle) {
         slotEls.fallbackTitle.textContent = getInitials(pick.title);
@@ -335,14 +363,17 @@ export function initDashboard(state) {
     });
     syncDefaultPicks(state, currentStats.rankedManhwa);
 
-    const scopeLabel = state.selectedScope === 'all' ? 'ALL TIME' : String(state.selectedScope);
+    const scopeLabel = state.selectedScope === 'all' ? 'All Time' : String(state.selectedScope);
     const chaptersText = currentStats.totalChapters.toLocaleString();
+    const genreText = currentStats.topGenre ? currentStats.topGenre.label : '—';
     const timeText = currentStats.readingTime.formatted;
     const peakText = currentStats.mostActiveMonth ? currentStats.mostActiveMonth.label : '—';
 
     el.cardYearLabel.textContent = scopeLabel;
     el.statTotalChapters.textContent = chaptersText;
     el.cardTotalChapters.textContent = chaptersText;
+    el.statTopGenre.textContent = genreText;
+    el.cardTopGenre.textContent = genreText;
     el.statReadingTime.textContent = timeText;
     el.cardReadingTime.textContent = timeText;
     el.statActiveMonth.textContent = peakText;
@@ -358,7 +389,7 @@ export function initDashboard(state) {
       el.undatedNote.textContent = 'All read chapters in this library have timestamps.';
     }
 
-    renderTopGenres(currentStats.topGenres);
+    renderMonthlyChart(currentStats.monthlyChapters, state.selectedScope);
     renderPicker(currentStats.rankedManhwa);
     renderStoryPicks(currentStats.rankedManhwa);
     renderBackground(currentStats.rankedManhwa);
@@ -433,13 +464,13 @@ export function initDashboard(state) {
   });
 
   el.clearBgBtn.addEventListener('click', () => {
-    state.bgMode = 'default';
+    state.bgMode = 'cover';
     state.customBgDataUrl = null;
     state.bgBlur = DEFAULT_BG_BLUR;
     state.bgDim = DEFAULT_BG_DIM;
     el.bgInput.value = '';
     renderBackground(currentStats.rankedManhwa);
-    el.exportStatus.textContent = 'Background reset to Obsidian / Purple.';
+    el.exportStatus.textContent = 'Background reset to blurred #1 cover (or solid dark if no cover).';
   });
 
   el.exportBtn.addEventListener('click', () => {

@@ -20,7 +20,7 @@ export function createAppState(initialLibrary) {
     /** @type {string | null} Data URL for #1 custom cover */
     customCoverDataUrl: null,
     /** @type {'default' | 'cover' | 'custom'} */
-    bgMode: 'default',
+    bgMode: 'cover',
     /** @type {string | null} Data URL for uploaded story background */
     customBgDataUrl: null,
     bgBlur: DEFAULT_BG_BLUR,
