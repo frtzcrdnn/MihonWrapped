@@ -17,8 +17,8 @@ export function createAppState(initialLibrary) {
     selectedScope: years[0] ?? 'all',
     /** @type {string[]} Ordered pick IDs: index 0 is #1, 1 is #2, 2 is #3 */
     selectedMangaIds: [],
-    /** @type {string | null} Data URL for #1 custom cover */
-    customCoverDataUrl: null,
+    /** @type {{ 1: string | null, 2: string | null, 3: string | null }} Data URLs for custom covers */
+    customCoverDataUrls: { 1: null, 2: null, 3: null },
     /** @type {'default' | 'cover' | 'custom'} */
     bgMode: 'cover',
     /** @type {string | null} Data URL for uploaded story background */

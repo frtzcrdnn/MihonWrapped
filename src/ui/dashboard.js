@@ -113,7 +113,10 @@ export function initDashboard(state) {
     undatedNote: document.querySelector('#undated-note'),
     pickerCount: document.querySelector('#picker-selection-count'),
     manhwaPicker: document.querySelector('#manhwa-picker'),
-    coverInput: document.querySelector('#cover-input'),
+    coverInputs: [1, 2, 3].map((slot) => ({
+      slot,
+      input: document.querySelector(`#cover-input-${slot}`),
+    })),
     clearCoverBtn: document.querySelector('#clear-cover-btn'),
     bgModeDefaultBtn: document.querySelector('#bg-mode-default'),
     bgModeCoverBtn: document.querySelector('#bg-mode-cover'),
@@ -204,8 +207,8 @@ export function initDashboard(state) {
   }
 
   function getActiveCoverForPick(pick, slot) {
-    if (slot === 1 && state.customCoverDataUrl) {
-      return state.customCoverDataUrl;
+    if (state.customCoverDataUrls[slot]) {
+      return state.customCoverDataUrls[slot];
     }
     return pick?.thumbnailUrl || '';
   }
@@ -401,25 +404,39 @@ export function initDashboard(state) {
     renderAll();
   });
 
-  el.coverInput.addEventListener('change', async () => {
-    const file = el.coverInput.files?.[0];
-    if (!file) return;
-    try {
-      state.customCoverDataUrl = await readImageAsDataUrl(file);
-      renderStoryPicks(currentStats.rankedManhwa);
-      renderBackground(currentStats.rankedManhwa);
-      el.exportStatus.textContent = 'Custom #1 cover applied.';
-    } catch {
-      el.exportStatus.textContent = 'Could not read that cover image.';
+  function resetCustomCovers() {
+    state.customCoverDataUrls = { 1: null, 2: null, 3: null };
+    for (const { input } of el.coverInputs) {
+      if (input) input.value = '';
     }
-  });
+  }
+
+  for (const { slot, input } of el.coverInputs) {
+    if (!input) continue;
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        state.customCoverDataUrls[slot] = await readImageAsDataUrl(file);
+        renderStoryPicks(currentStats.rankedManhwa);
+        if (slot === 1) {
+          renderBackground(currentStats.rankedManhwa);
+        }
+        el.exportStatus.textContent =
+          slot === 1
+            ? 'Custom #1 cover applied (also used for blurred background when active).'
+            : `Custom #${slot} cover applied.`;
+      } catch {
+        el.exportStatus.textContent = `Could not read cover image for #${slot}.`;
+      }
+    });
+  }
 
   el.clearCoverBtn.addEventListener('click', () => {
-    state.customCoverDataUrl = null;
-    el.coverInput.value = '';
+    resetCustomCovers();
     renderStoryPicks(currentStats.rankedManhwa);
     renderBackground(currentStats.rankedManhwa);
-    el.exportStatus.textContent = 'Cover reset to default.';
+    el.exportStatus.textContent = 'Covers reset to default.';
   });
 
   el.bgModeDefaultBtn.addEventListener('click', () => {
@@ -491,8 +508,7 @@ export function initDashboard(state) {
     setLibrary(nextLibrary) {
       state.rawLibrary = Array.isArray(nextLibrary) ? nextLibrary : [];
       state.selectedMangaIds = [];
-      state.customCoverDataUrl = null;
-      el.coverInput.value = '';
+      resetCustomCovers();
       populateYearFilter();
       renderAll();
     },

@@ -3,32 +3,86 @@ import { snapdom } from '@zumer/snapdom';
 const EXPORT_WIDTH = 1080;
 const EXPORT_HEIGHT = 1920;
 
+function showImageFallback(img) {
+  img.removeAttribute('src');
+  img.hidden = true;
+  const fallback = img.nextElementSibling;
+  if (fallback && fallback.hidden) {
+    fallback.hidden = false;
+  }
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('Failed to read image blob.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+/**
+ * Converts external image URLs in `container` into data URLs so both the blur canvas
+ * and SnapDOM's SVG foreignObject can embed them without CORS taint or failures.
+ * Returns the number of visible images that could not be inlined.
+ */
+async function inlineExternalImages(container) {
+  const images = Array.from(container.querySelectorAll('img')).filter(
+    (img) => !img.hidden && !img.closest('[hidden]') && img.src
+  );
+
+  const cache = new Map();
+  let blockedCount = 0;
+
+  await Promise.all(
+    images.map(async (img) => {
+      const src = img.getAttribute('src') || '';
+      if (!src || /^data:/i.test(src)) return;
+
+      if (!cache.has(src)) {
+        cache.set(
+          src,
+          fetch(src, { mode: 'cors', credentials: 'omit', cache: 'reload' })
+            .then((res) => {
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              return res.blob();
+            })
+            .then((blob) => blobToDataUrl(blob))
+            .catch(() => null)
+        );
+      }
+
+      const dataUrl = await cache.get(src);
+      if (dataUrl) {
+        img.src = dataUrl;
+      } else {
+        blockedCount += 1;
+        showImageFallback(img);
+      }
+    })
+  );
+
+  return blockedCount;
+}
+
 async function waitForImages(container) {
   const images = Array.from(container.querySelectorAll('img')).filter(
     (img) => !img.hidden && !img.closest('[hidden]') && img.src
   );
   await Promise.all(
     images.map(async (img) => {
-      const showFallback = () => {
-        img.hidden = true;
-        const fallback = img.nextElementSibling;
-        if (fallback && fallback.hidden) {
-          fallback.hidden = false;
-        }
-      };
-
       if (!img.complete) {
         await new Promise((resolve) => {
           img.addEventListener('load', resolve, { once: true });
           img.addEventListener('error', () => {
-            showFallback();
+            showImageFallback(img);
             resolve();
           }, { once: true });
         });
       }
 
       if (!img.hidden && img.naturalWidth === 0) {
-        showFallback();
+        showImageFallback(img);
         return;
       }
 
@@ -36,7 +90,7 @@ async function waitForImages(container) {
         try {
           await img.decode();
         } catch {
-          showFallback();
+          showImageFallback(img);
         }
       }
     })
@@ -153,6 +207,7 @@ export async function exportStoryCardPng({ storyCardEl, buttonEl, statusEl, scop
     host.appendChild(clone);
     document.body.appendChild(host);
 
+    const blockedCount = await inlineExternalImages(clone);
     await waitForImages(clone);
     bakeBlurredBackground(clone);
     await waitForImages(clone);
@@ -167,9 +222,14 @@ export async function exportStoryCardPng({ storyCardEl, buttonEl, statusEl, scop
       dpr: 1,
       backgroundColor: '#0b0714',
       embedFonts: false,
+      placeholders: false,
     });
 
-    statusEl.textContent = `Downloaded ${filename}.png (1080 × 1920 px).`;
+    if (blockedCount > 0) {
+      statusEl.textContent = `Downloaded ${filename}.png (1080 × 1920 px). ${blockedCount} external image${blockedCount === 1 ? '' : 's'} blocked by CORS — upload a local cover/background to include them.`;
+    } else {
+      statusEl.textContent = `Downloaded ${filename}.png (1080 × 1920 px).`;
+    }
   } catch (error) {
     console.error('Story card export failed:', error);
     statusEl.textContent = 'Export failed. Check the browser console for details.';
