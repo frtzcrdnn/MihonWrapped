@@ -4,7 +4,7 @@ A client-side web app that reads your Mihon backup (`.tachibk` or `.proto.gz`), 
 
 The backup is parsed in your browser and is never uploaded. Cover images are different: your browser requests them from the sites that host them, so those sites see the request.
 
-**Live site:** https://mihon.wrapped1.workers.dev/
+**Online site:** https://mihon.wrapped1.workers.dev/
 
 ## Features
 
