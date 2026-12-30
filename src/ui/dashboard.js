@@ -15,8 +15,18 @@ function getInitials(title) {
     .toUpperCase();
 }
 
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024; // 15 MB
+
 function readImageAsDataUrl(file) {
   return new Promise((resolve, reject) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) {
+      reject(new Error('Please choose a valid image file.'));
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      reject(new Error('Image file is too large (limit: 15 MB).'));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error('Failed to read image file.'));

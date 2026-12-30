@@ -1,6 +1,9 @@
 import protobuf from 'protobufjs';
 import protoSource from './mihon_backup.proto?raw';
 
+const MAX_COMPRESSED_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_DECOMPRESSED_BYTES = 50 * 1024 * 1024; // 50 MB
+
 let cachedBackupType = null;
 
 function getBackupType() {
@@ -18,6 +21,47 @@ function isSupportedBackupName(name) {
 
 function safePositiveNumber(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function sanitizeThumbnailUrl(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+async function readStreamWithLimit(stream, maxBytes) {
+  const reader = stream.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error('Backup file is too large after decompression (limit: 50 MB).');
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined;
 }
 
 /**
@@ -41,7 +85,7 @@ export function normalizeBackupObject(decoded) {
           ? manga.artist.trim()
           : '';
     const genres = Array.isArray(manga?.genre) ? manga.genre.filter((g) => typeof g === 'string') : [];
-    const thumbnailUrl = typeof manga?.thumbnailUrl === 'string' ? manga.thumbnailUrl.trim() : '';
+    const thumbnailUrl = sanitizeThumbnailUrl(manga?.thumbnailUrl);
 
     const historyList = Array.isArray(manga?.history) ? manga.history : [];
     const historyByUrl = new Map();
@@ -134,6 +178,9 @@ export async function parseTachibkFile(file) {
   if (file.size === 0) {
     throw new Error('That backup file is empty.');
   }
+  if (file.size > MAX_COMPRESSED_BYTES) {
+    throw new Error('Backup file is too large (limit: 25 MB compressed).');
+  }
   if (typeof DecompressionStream !== 'function') {
     throw new Error('This browser does not support DecompressionStream("gzip"). Try a modern Chromium, Firefox, or Safari browser.');
   }
@@ -141,9 +188,11 @@ export async function parseTachibkFile(file) {
   let decompressedBytes;
   try {
     const decompressedStream = file.stream().pipeThrough(new DecompressionStream('gzip'));
-    const buffer = await new Response(decompressedStream).arrayBuffer();
-    decompressedBytes = new Uint8Array(buffer);
-  } catch {
+    decompressedBytes = await readStreamWithLimit(decompressedStream, MAX_DECOMPRESSED_BYTES);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('too large')) {
+      throw error;
+    }
     throw new Error('Could not decompress backup file. Make sure it is a valid gzipped .tachibk file.');
   }
 
