@@ -206,6 +206,7 @@ export async function parseTachibkFile(file) {
     if (error instanceof Error && error.message.includes('library entries')) {
       throw error;
     }
+    console.error('Protobuf decode failed:', error);
     throw new Error('Could not decode Mihon protobuf backup. Verify the file was exported from Mihon.');
   }
 }
