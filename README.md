@@ -4,9 +4,11 @@ A client-side web app that reads your Mihon backup (`.tachibk` or `.proto.gz`), 
 
 The backup is parsed in your browser and is never uploaded. Cover images are different: your browser requests them from the sites that host them, so those sites see the request.
 
+**Live site:** https://mihon.wrapped1.workers.dev/
+
 ## Features
 
-- Reads `.tachibk` and `.proto.gz` files with `DecompressionStream("gzip")` and `protobufjs`.
+- Reads `.tachibk` and `.proto.gz` files with `DecompressionStream("gzip")` and a pre-compiled `protobufjs/minimal` static decoder (CSP-safe, no `'unsafe-eval'`).
 - Opens on your latest year with reading activity. You can switch to another year or to All Time, which also counts chapters you marked as read without a date.
 - Shows total chapters, top genre, reading time, peak month, and a 12-month chapter chart.
 - Lets you pick up to three titles, in rank order, for the Story card.
@@ -37,6 +39,12 @@ npm run build
 npm run preview
 ```
 
+If you edit `src/parser/mihon_backup.proto`, regenerate the static decoder with:
+
+```bash
+npm run proto:build
+```
+
 ## Export a backup from Mihon
 
 1. Open Mihon on your device.
@@ -57,5 +65,5 @@ npm run preview
 
 - HTML, CSS, and vanilla JavaScript (ES modules)
 - [Vite](https://vite.dev/) for development and builds
-- [`protobufjs`](https://github.com/protobufjs/protobuf.js) to decode Mihon's backup format
+- [`protobufjs`](https://github.com/protobufjs/protobuf.js) (`protobufjs/minimal` runtime + `protobufjs-cli` static decoder) to decode Mihon's backup format
 - [`@zumer/snapdom`](https://github.com/zumerlab/snapdom) to turn the card into a PNG

@@ -1,18 +1,7 @@
-import protobuf from 'protobufjs';
-import protoSource from './mihon_backup.proto?raw';
+import { Backup } from './mihon_backup.js';
 
 const MAX_COMPRESSED_BYTES = 25 * 1024 * 1024; // 25 MB
 const MAX_DECOMPRESSED_BYTES = 50 * 1024 * 1024; // 50 MB
-
-let cachedBackupType = null;
-
-function getBackupType() {
-  if (!cachedBackupType) {
-    const root = protobuf.parse(protoSource).root;
-    cachedBackupType = root.lookupType('Backup');
-  }
-  return cachedBackupType;
-}
 
 function isSupportedBackupName(name) {
   const lower = String(name || '').toLowerCase();
@@ -155,7 +144,6 @@ export function normalizeBackupObject(decoded) {
  * @returns {import('../data/mockData.js').NormalizedManga[]}
  */
 export function decodeBackupBytes(bytes) {
-  const Backup = getBackupType();
   const message = Backup.decode(bytes);
   const decoded = Backup.toObject(message, { longs: Number, defaults: true });
   return normalizeBackupObject(decoded);
